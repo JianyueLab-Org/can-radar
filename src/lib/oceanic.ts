@@ -64,6 +64,44 @@ export function lineSegments(geometry: OceanicGeometry): [number, number][][] {
     .filter((line) => line.length >= 2);
 }
 
+/**
+ * 航路标签位置：按地理距离取最长的一段，再取其累计长度一半处的插值点。
+ * 输入与输出都是 Leaflet 的 [lat, lon]（即 lineSegments 的输出）。
+ * 距离用等距柱状投影近似（经度差乘以 cos 平均纬度），对标签定位足够。
+ */
+export function labelPoint(
+  segments: [number, number][][],
+): [number, number] | null {
+  const dist = (a: [number, number], b: [number, number]) => {
+    const k = Math.cos((((a[0] + b[0]) / 2) * Math.PI) / 180);
+    return Math.hypot(b[0] - a[0], (b[1] - a[1]) * k);
+  };
+  let best: [number, number][] | null = null;
+  let bestLen = -1;
+  for (const segment of segments) {
+    let len = 0;
+    for (let i = 1; i < segment.length; i++)
+      len += dist(segment[i - 1], segment[i]);
+    if (segment.length > 0 && len > bestLen) {
+      best = segment;
+      bestLen = len;
+    }
+  }
+  if (!best) return null;
+  let remaining = bestLen / 2;
+  for (let i = 1; i < best.length; i++) {
+    const a = best[i - 1];
+    const b = best[i];
+    const d = dist(a, b);
+    if (d > 0 && remaining <= d) {
+      const t = remaining / d;
+      return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    }
+    remaining -= d;
+  }
+  return best[0];
+}
+
 /** `2026-12-07T11:30:00Z` → `07 1130Z`。 */
 export function formatUtc(value: string): string {
   const date = new Date(value);

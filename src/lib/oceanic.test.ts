@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { canSeeOceanic, lineSegments } from "./oceanic";
+import { canSeeOceanic, labelPoint, lineSegments } from "./oceanic";
 
 describe("canSeeOceanic", () => {
   test("aipAccess>=1 or rating>=8", () => {
@@ -43,5 +43,65 @@ describe("lineSegments", () => {
         ],
       }),
     ).toHaveLength(2);
+  });
+});
+
+describe("labelPoint", () => {
+  const near = (p: [number, number] | null, lat: number, lon: number) => {
+    expect(p).not.toBeNull();
+    expect(p![0]).toBeCloseTo(lat, 6);
+    expect(p![1]).toBeCloseTo(lon, 6);
+  };
+
+  test("two-point segment gives the true midpoint", () => {
+    near(
+      labelPoint([
+        [
+          [50, -40],
+          [50, -30],
+        ],
+      ]),
+      50,
+      -35,
+    );
+  });
+
+  test("uneven spacing lands at half the cumulative length", () => {
+    // 长度 30° 与 10°（同纬线）；一半处 20° 落在第一段内。
+    near(
+      labelPoint([
+        [
+          [0, 0],
+          [0, 30],
+          [0, 40],
+        ],
+      ]),
+      0,
+      20,
+    );
+  });
+
+  test("longest by distance beats most coordinates", () => {
+    const many: [number, number][] = [
+      [10, 0],
+      [10, 1],
+      [10, 2],
+      [10, 3],
+    ];
+    near(
+      labelPoint([
+        many,
+        [
+          [20, 0],
+          [20, 20],
+        ],
+      ]),
+      20,
+      10,
+    );
+  });
+
+  test("no segments gives null", () => {
+    expect(labelPoint([])).toBeNull();
   });
 });

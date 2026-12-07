@@ -66,6 +66,7 @@ import type { RadarSettings } from "@/lib/radarState";
 import {
   OCEANIC_COLORS,
   formatUtc,
+  labelPoint,
   lineSegments,
   type OceanicFeature,
 } from "@/lib/oceanic";
@@ -2216,7 +2217,6 @@ function drawOceanic() {
   for (const feature of props.oceanicTracks ?? []) {
     const color = OCEANIC_COLORS[feature.properties.system] ?? "#888";
     const segments = lineSegments(feature.geometry);
-    let longest: [number, number][] | null = null;
     for (const segment of segments) {
       const line = L.polyline(segment, {
         color,
@@ -2227,10 +2227,9 @@ function drawOceanic() {
       });
       line.bindTooltip(() => oceanicTooltip(feature), { sticky: true });
       oceanicLayer.addLayer(line);
-      if (!longest || segment.length > longest.length) longest = segment;
     }
-    if (longest) {
-      const mid = longest[Math.floor((longest.length - 1) / 2)];
+    const mid = labelPoint(segments);
+    if (mid) {
       const label = L.marker(mid, {
         interactive: false,
         keyboard: false,
