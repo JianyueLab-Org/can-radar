@@ -104,6 +104,11 @@
       "offline": "未連線",
       "tag": "我"
     },
+    "oceanic": {
+      "track": "航跡",
+      "levels": "高度層",
+      "valid": "有效"
+    },
     "settings": {
       "title": "設定",
       "basemap": "底圖",
@@ -115,6 +120,7 @@
       "boundaries": "管制區邊界",
       "airportTags": "機場標籤",
       "rangeRings": "涵蓋範圍環",
+      "oceanicTracks": "大洋航跡",
       "units": "單位",
       "unitsAviation": "英尺 / 海里",
       "unitsMetric": "公尺 / 公里",

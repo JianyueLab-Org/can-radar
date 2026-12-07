@@ -104,6 +104,11 @@
       "offline": "Not connected",
       "tag": "ME"
     },
+    "oceanic": {
+      "track": "Track",
+      "levels": "Flight levels",
+      "valid": "Valid"
+    },
     "settings": {
       "title": "Settings",
       "basemap": "Basemap",
@@ -115,6 +120,7 @@
       "boundaries": "Sector boundaries",
       "airportTags": "Airport tags",
       "rangeRings": "Coverage rings",
+      "oceanicTracks": "Oceanic tracks",
       "units": "Units",
       "unitsAviation": "Feet / nm",
       "unitsMetric": "Metres / km",

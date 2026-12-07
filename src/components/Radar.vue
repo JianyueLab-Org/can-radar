@@ -27,6 +27,12 @@ import { getFacilityName } from "@/lib/facilities";
 import { AREA_COLORS, altitudeLegend, facilityColor } from "@/lib/radar";
 import { createTranslator } from "@/lib/i18n";
 import { myFlightKey, type Member } from "@/lib/member";
+import {
+  OCEANIC_REFRESH_MS,
+  canSeeOceanic,
+  fetchOceanic,
+  type OceanicFeature,
+} from "@/lib/oceanic";
 import { DATAFEED_URL, type ApiData, type Pilot } from "@/lib/radarTypes";
 import { fetchActivityBoard, type ActivityBoard } from "@/lib/schedule";
 import {
@@ -499,6 +505,53 @@ watch(selected, syncUrl);
 watch(settings, (next) => saveSettings(next), { deep: true });
 
 /* ------------------------------------------------------------------ *
+ * 大洋航迹（NAT / PACOTS）
+ *
+ * 开关只给有航行资料权限的成员（aipAccess ≥ 1 或教员）；真正的门是 can-db。
+ * 开着时取一次、之后每 15 分钟重取。401/403 说明权限没了：悄悄收起图层、关掉
+ * 开关，不弹错。别的失败保留上一次画好的线，下一轮再试。
+ * ------------------------------------------------------------------ */
+
+const oceanicAllowed = computed(() => canSeeOceanic(props.member));
+const oceanicOn = computed(
+  () => oceanicAllowed.value && settings.value.oceanicTracks,
+);
+const oceanicTracks = ref<OceanicFeature[]>([]);
+let oceanicTimer: ReturnType<typeof setInterval> | null = null;
+
+async function loadOceanic() {
+  const result = await fetchOceanic();
+  if (!oceanicOn.value) return;
+  if (result.ok) {
+    oceanicTracks.value = result.data.features;
+  } else if (result.status === 401 || result.status === 403) {
+    oceanicTracks.value = [];
+    settings.value.oceanicTracks = false;
+  }
+}
+
+function stopOceanic() {
+  if (oceanicTimer) clearInterval(oceanicTimer);
+  oceanicTimer = null;
+}
+
+watch(
+  oceanicOn,
+  (on) => {
+    stopOceanic();
+    if (!on) {
+      oceanicTracks.value = [];
+      return;
+    }
+    void loadOceanic();
+    oceanicTimer = setInterval(() => void loadOceanic(), OCEANIC_REFRESH_MS);
+  },
+  { immediate: true },
+);
+
+onBeforeUnmount(stopOceanic);
+
+/* ------------------------------------------------------------------ *
  * 地图控件
  * ------------------------------------------------------------------ */
 
@@ -521,6 +574,12 @@ const zoomRange = computed(() => mapRef.value?.zoomRange ?? [0, 18]);
         :mine="myKey"
         :follow="following"
         :settings="settings"
+        :oceanic-tracks="oceanicTracks"
+        :oceanic-labels="{
+          track: t('oceanic.track'),
+          levels: t('oceanic.levels'),
+          valid: t('oceanic.valid'),
+        }"
         :initial-view="initialView"
         @select="select($event)"
         @move="onMapMove"
@@ -697,6 +756,10 @@ const zoomRange = computed(() => mapRef.value?.zoomRange ?? [0, 18]);
         <label class="radar_settings_toggle">
           <input v-model="settings.rangeRings" type="checkbox" />
           {{ t("settings.rangeRings") }}
+        </label>
+        <label v-if="oceanicAllowed" class="radar_settings_toggle">
+          <input v-model="settings.oceanicTracks" type="checkbox" />
+          {{ t("settings.oceanicTracks") }}
         </label>
 
         <label for="radar-units" class="vr-label radar_settings_k">{{

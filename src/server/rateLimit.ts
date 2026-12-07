@@ -63,6 +63,9 @@ export const LIMITS = {
    *  一个可见标签页每小时约 60 次；3600 够一个出口 IP 后约 30 个可见标签页，留一倍余量。
    *  不带 cookie 的请求在路由里就答 401，不问上游。 */
   notifications: { limit: 3600, windowMs: HOUR },
+  /** 大洋航迹。按 IP 计。图层开着时 15 分钟取一次，一个标签页一小时 4 次；
+   *  不带 cookie 的请求在路由里就答 401，不问上游。 */
+  oceanicTracks: { limit: 240, windowMs: HOUR },
 } as const satisfies Record<string, RateLimitRule>;
 
 type Bucket = { count: number; resetAt: number };

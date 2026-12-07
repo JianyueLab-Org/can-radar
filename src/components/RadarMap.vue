@@ -63,6 +63,12 @@ import {
 } from "@/lib/radar";
 import type { Controller, Pilot, AtisData } from "@/lib/radarTypes";
 import type { RadarSettings } from "@/lib/radarState";
+import {
+  OCEANIC_COLORS,
+  formatUtc,
+  lineSegments,
+  type OceanicFeature,
+} from "@/lib/oceanic";
 
 const props = defineProps<{
   controllers: Controller[];
@@ -82,6 +88,10 @@ const props = defineProps<{
   follow?: boolean;
   /** The viewer's own preferences — basemap and which layers are drawn. */
   settings: RadarSettings;
+  /** 大洋航迹。空数组就是不画；开关和取数在外面。 */
+  oceanicTracks?: OceanicFeature[];
+  /** 航迹提示框里的几个词，由外面按语言给。 */
+  oceanicLabels?: { track: string; levels: string; valid: string };
   /** Centre and zoom to open at, from a shared link. Read once, on setup. */
   initialView?: { lat: number | null; lon: number | null; zoom: number | null };
 }>();
@@ -2175,6 +2185,68 @@ function applyLayerVisibility() {
   }
 }
 
+/* ------------------------------------------------------------------ *
+ * 大洋航迹（NAT / PACOTS）
+ *
+ * 每次数据变了整层重画：一份最多二三十条线，没有增量更新的必要。
+ * MultiLineString 一段一条线，不补缺口（跨 ±180 或绕开未解析点时 can-db 故意
+ * 断开）。航迹号作为常驻标签挂在最长那一段的中点。
+ * ------------------------------------------------------------------ */
+
+let oceanicLayer: L.LayerGroup | null = null;
+
+function oceanicTooltip(feature: OceanicFeature): string {
+  const p = feature.properties;
+  const labels = props.oceanicLabels ?? {
+    track: "Track",
+    levels: "FL",
+    valid: "Valid",
+  };
+  const levels = p.flightLevels.length ? p.flightLevels.join(" ") : "—";
+  return [
+    `<strong>${escapeHtml(p.system)} ${escapeHtml(labels.track)} ${escapeHtml(p.trackId)}</strong>`,
+    `${escapeHtml(labels.levels)}: ${escapeHtml(levels)}`,
+    `${escapeHtml(labels.valid)}: ${escapeHtml(formatUtc(p.validFrom))} – ${escapeHtml(formatUtc(p.validTo))}`,
+  ].join("<br>");
+}
+
+function drawOceanic() {
+  if (!oceanicLayer) return;
+  oceanicLayer.clearLayers();
+  for (const feature of props.oceanicTracks ?? []) {
+    const color = OCEANIC_COLORS[feature.properties.system] ?? "#888";
+    const segments = lineSegments(feature.geometry);
+    let longest: [number, number][] | null = null;
+    for (const segment of segments) {
+      const line = L.polyline(segment, {
+        color,
+        weight: 2,
+        opacity: 0.85,
+        dashArray: "6 4",
+        interactive: true,
+      });
+      line.bindTooltip(() => oceanicTooltip(feature), { sticky: true });
+      oceanicLayer.addLayer(line);
+      if (!longest || segment.length > longest.length) longest = segment;
+    }
+    if (longest) {
+      const mid = longest[Math.floor((longest.length - 1) / 2)];
+      const label = L.marker(mid, {
+        interactive: false,
+        keyboard: false,
+        icon: L.divIcon({
+          className: "radar-oceanic-label",
+          html: `<span style="color:${color};border-color:${color}">${escapeHtml(feature.properties.trackId)}</span>`,
+          iconSize: [0, 0],
+        }),
+      });
+      oceanicLayer.addLayer(label);
+    }
+  }
+}
+
+watch(() => props.oceanicTracks, drawOceanic);
+
 watch(
   () => [
     props.settings.basemap,
@@ -2397,6 +2469,8 @@ onMounted(async () => {
   routeLayer = L.layerGroup().addTo(map);
   trailLayer = L.layerGroup().addTo(map);
   atcLayer = L.layerGroup().addTo(map);
+  oceanicLayer = L.layerGroup().addTo(map);
+  drawOceanic();
   applyLayerVisibility();
   groundLayer = L.layerGroup();
   airborneLayer = L.layerGroup().addTo(map);
@@ -2561,6 +2635,18 @@ onBeforeUnmount(() => {
 --------------------------------------------------------------------------- */
 
 /* 悬停标签。tooltip 的皮不放 globals.css，跟着引入它的组件走。 */
+.radar-oceanic-label span {
+  display: inline-block;
+  transform: translate(-50%, -50%);
+  padding: 0 4px;
+  border: 1px solid;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .leaflet-tooltip {
   padding: 2px 6px;
   border: 1px solid var(--border-subtle);

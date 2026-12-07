@@ -13,6 +13,8 @@ export interface Member {
   username: string;
   name: string;
   rating: number;
+  /** 航行资料权限（can-api 的 `aipAccess`），没给时是 0。决定大洋航迹开关显不显示。 */
+  aipAccess: number;
 }
 
 /**

@@ -80,6 +80,9 @@ spec:
             # 主站。页眉那排导航和唯一的登录入口指向它 —— 这里是另一个源。
             - name: CAN_WEB_ORIGIN
               value: https://ceruleanavi.net
+            # 航行资料层 can-db。大洋航迹图层转发到它，带上浏览器的 can_session。
+            - name: CAN_DB_ORIGIN
+              value: https://api-db.ceruleanavi.net
             # 本站自己的对外地址，只用来校验写操作（登出）的 Origin。
             #
             # **不能省。** 省掉的话它是开发机的 localhost，而浏览器发来的是

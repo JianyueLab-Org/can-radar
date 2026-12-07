@@ -104,6 +104,11 @@
       "offline": "未接続",
       "tag": "自機"
     },
+    "oceanic": {
+      "track": "トラック",
+      "levels": "フライトレベル",
+      "valid": "有効"
+    },
     "settings": {
       "title": "設定",
       "basemap": "ベースマップ",
@@ -115,6 +120,7 @@
       "boundaries": "管制区境界",
       "airportTags": "空港タグ",
       "rangeRings": "カバー範囲",
+      "oceanicTracks": "洋上トラック",
       "units": "単位",
       "unitsAviation": "フィート / 海里",
       "unitsMetric": "メートル / キロ",
