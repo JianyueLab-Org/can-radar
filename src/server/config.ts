@@ -16,6 +16,10 @@ const trim = (value: string) => value.replace(/\/+$/, "");
 export const apiOrigin = () =>
   trim(process.env.CAN_API_ORIGIN || "https://api.ceruleanavi.net");
 
+/** 航行资料层（can-db）。大洋航迹图层问它，会话 cookie 原样转过去。 */
+export const dbOrigin = () =>
+  trim(process.env.CAN_DB_ORIGIN || "https://api-db.ceruleanavi.net");
+
 /**
  * 主站。页眉的导航和**唯一的登录入口**都指向它。
  *

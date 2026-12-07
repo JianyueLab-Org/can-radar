@@ -41,6 +41,8 @@ export interface RadarSettings {
    * 默认关。没登录、或者登录了没连线时它什么也不做。
    */
   followMine: boolean;
+  /** 大洋航迹（NAT / PACOTS）。只对有航行资料权限的成员显示开关。默认关。 */
+  oceanicTracks: boolean;
 }
 
 export const DEFAULT_SETTINGS: RadarSettings = {
@@ -50,6 +52,7 @@ export const DEFAULT_SETTINGS: RadarSettings = {
   rangeRings: true,
   units: "aviation",
   followMine: false,
+  oceanicTracks: false,
 };
 
 const SETTINGS_KEY = "can-radar:settings";
@@ -80,6 +83,7 @@ export function loadSettings(): RadarSettings {
       DEFAULT_SETTINGS.units,
     ),
     followMine: bool(raw.followMine, DEFAULT_SETTINGS.followMine),
+    oceanicTracks: bool(raw.oceanicTracks, DEFAULT_SETTINGS.oceanicTracks),
   };
 }
 

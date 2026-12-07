@@ -95,5 +95,6 @@ export function toMember(body: unknown): Member | null {
     username,
     name: typeof raw.name === "string" ? raw.name : "",
     rating: typeof raw.rating === "number" ? raw.rating : 0,
+    aipAccess: typeof raw.aipAccess === "number" ? raw.aipAccess : 0,
   };
 }
