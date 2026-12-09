@@ -191,8 +191,7 @@ node scripts/build-vatspy.mjs [commit-ish]
 以前不是这样 —— 两份分别取自不同时候的上游，于是 `.dat` 里 1408 条 FIR 中有 532
 条指向这边没有的多边形，日本的 ACC 扇区几乎全在里面。**匹配不到边界的席位是无声
 消失的**（不画多边形，CTR 也不落机场标牌），所以那种漂移的表现是「这个人没上
-线」而不是任何一处报错。`airports.json` 仍然是 can-web 的（`scripts/build-airports.mjs`），
-这边是拷贝。
+线」而不是任何一处报错。
 
 ## 区调呼号怎么对上多边形：`src/lib/firs.ts`
 
@@ -304,5 +303,6 @@ canvas 的 `strokeStyle` 不认 CSS 自定义属性，`var(--color-muted)` 传�
 - 地图底部的版权条把 VATSpy 和 SimAware **各署名了两次** —— 一次在
   `tileLayer` 的 `attribution` 里，一次在后面的 `addAttribution()` 里。重构前
   它挤在角落没人注意，现在整条横在地图下沿。这是授权文本，没有顺手改掉。
-- 部署见 `deploy/k8s.yaml`。镜像由 CI 推 GHCR，上线是手工 rollout restart：
-  jyl-tyo 的 kubectl 走 Omni OIDC，CI 里过不去。
+- 部署见 `deploy/k8s.yaml`。镜像由 CI 推 GHCR，**推送 `main` 时 CI 自己部署**：
+  它用集群里的 `deployer` service account 走 API server（`KUBECONFIG_B64`），
+  不用 Omni 的 OIDC。不要手工 `rollout restart`。

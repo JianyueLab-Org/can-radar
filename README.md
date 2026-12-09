@@ -27,7 +27,7 @@ bun run build && bun run start
 | ------------------ | -------------------------------------------------------------------------- |
 | 在线飞机与管制席位 | can-fsd 的数据源 `https://data.ceruleanavi.net/v1/data.json`，浏览器直接读 |
 | 已飞航迹           | 本站 `/api/v1/track` —— **一个转发**，真正读 `flightPosition` 的是 can-api |
-| 航路解析           | 本站 `/api/v1/route`，服务端读 `data/navdata`                              |
+| 航路解析           | 本站 `/api/v1/route` —— **一个转发**，导航数据在 can-api 那边              |
 
 `GET /health`：外部监控用，检查 can-api 的 `/health`。正常 200，失败 503；结果缓存 10 秒。
 
@@ -49,18 +49,15 @@ node scripts/build-vatspy.mjs
 口令，是这次拆分最不该做的事。顺带的好处是不用给 can-api 开 CORS —— 转发在服务
 端，浏览器那边始终是同源的。
 
-## 导航数据不在仓库里
+## 导航数据不在仓库里，也不在这个站的部署里
 
-`data/navdata` 是 AIRAC 派生的商业数据。can-web 把它提交进自己仓库的唯一理由
-是那个仓库私有 —— 它的 `data/navdata/README.md` 写着「一旦公开或者被 fork 出
-去，这个理由就不成立」。**本仓库是公开的**，所以文件既不进 git 也不进公开镜像。
+AIRAC 派生的是商业数据，本站是公开仓库、镜像也在公开 GHCR 上，所以这里一个字节都
+不落。航路解析在 **can-api**：它的 `NAVDATA_DIR` 挂在那边，`/api/v1/route` 只是把
+请求转过去。
 
-运行时用 `NAVDATA_DIR` 指过去。集群里推荐用一个 PVC（longhorn 已装），因为整
-套 5.9 MB 塞不进一个 1 MiB 上限的 Secret。
-
-缺席不会坏：`/api/v1/route` 回 `503 navDataUnavailable`，地图退回它本来就有的
-直飞弧线。这是 can-web 时期就设计好的降级路径，所以第一次上线可以先不挂，把
-这件事和部署分开验。
+上游缺席不会坏：can-api 回 `503 navDataUnavailable`，本站原样透出，地图退回它本来
+就有的直飞弧线。原来的 navdata PVC 和 `NAVDATA_DIR` 已经删掉；命名空间里若还留着
+旧 PVC，要手工 `kubectl -n can-radar delete pvc navdata`，清单不会替你删。
 
 ## 和 can-web 的关系
 

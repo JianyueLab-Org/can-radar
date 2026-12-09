@@ -13,7 +13,7 @@ import { LIMITS, clientIp, enforce } from "@/server/rateLimit";
  * 当初留在这边不搬是同一个判断，只是方向相反：那一件是「不要让最暴露的站点拿数
  * 据库口令」，这一件是「不要让它拿导航数据」。
  *
- * 路径一个字没变（`/api/v1/route`），换的只是谁在解析 —— can-atc 和地图那边都不
+ * 路径一个字没变（`/api/v1/route`），换的只是谁在解析 —— can-crc 和地图那边都不
  * 用改。仍然在服务端问、浏览器那边仍然是同源的一次 fetch，所以**不用给 can-api
  * 开 CORS**。
  *
