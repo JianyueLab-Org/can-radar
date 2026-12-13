@@ -20,8 +20,8 @@ import { LIMITS, clientIp, enforce } from "@/server/rateLimit";
 
 const UPSTREAM = apiOrigin();
 
-/** 四位字母数字。上游也会校验，这里先挡一道是为了不把垃圾转发出去。 */
-const ICAO = /^[A-Za-z0-9]{4}$/;
+/** 四位字母（已转大写），和 can-api 的 `metar.IsValidICAO` 一致。上游也会校验，这里先挡一道是为了不把垃圾转发出去。 */
+const ICAO = /^[A-Z]{4}$/;
 
 /** 半小时一换的东西，五分钟的缓存不会让人看到过期的天气。 */
 const CACHE_SECONDS = 300;

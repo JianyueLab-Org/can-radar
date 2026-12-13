@@ -55,8 +55,15 @@ function context(path: string, ip = "203.0.113.31"): APIContext {
   } as APIContext;
 }
 
+/** Letter-only codes: can-api accepts exactly four letters, so digits never reach it. */
 function freshIcao(): string {
-  return `T${String(++sequence).padStart(3, "0")}`;
+  let n = ++sequence;
+  let suffix = "";
+  for (let i = 0; i < 3; i++) {
+    suffix = String.fromCharCode(65 + (n % 26)) + suffix;
+    n = Math.floor(n / 26);
+  }
+  return `T${suffix}`;
 }
 
 afterEach(() => {
@@ -571,9 +578,11 @@ describe("public proxy integration", () => {
 
   test("METAR rejects invalid ICAO without upstream or cache access", async () => {
     stub(() => Response.json(METAR));
-    expect((await metar(context("/api/v1/metar?icao=INVALID"))).status).toBe(
-      400,
-    );
+    for (const icao of ["INVALID", "K1A5", "Z5AA", "1234"]) {
+      expect((await metar(context(`/api/v1/metar?icao=${icao}`))).status).toBe(
+        400,
+      );
+    }
     expect(calls).toHaveLength(0);
   });
 
