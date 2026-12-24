@@ -92,7 +92,7 @@ spec:
             - name: PUBLIC_ORIGIN
               value: https://radar.ceruleanavi.net
           # 首页不碰 can-web，所以它是个诚实的探活目标。注意它**不**能证明航
-          # 路解析可用 —— can-api 那边没挂上导航数据时首页照样 200，只是选中
+          # 路解析可用 —— can-api 那边查不到导航数据时首页照样 200，只是选中
           # 飞机看不到航路。那要靠 /api/v1/route 手动验。
           # 先睡再退，把端点摘除的传播时间让出来 —— 见上面 strategy 那段。
           #
