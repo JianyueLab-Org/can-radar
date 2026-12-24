@@ -8,9 +8,8 @@ import tailwindcss from "@tailwindcss/vite";
  * 在线雷达。从 can-web 拆出来的那一块，形状不变：Astro SSR + Vue 岛屿 +
  * Tailwind v4，地图是 Leaflet。
  *
- * `output: "server"` 是必须的：/api/v1/route 要在服务端读 data/navdata 下那几
- * 个几十兆的 gz，把航路解析成坐标。那些文件是按查找键排好序、就地二分的
- * （见 src/server/navdata.ts），预渲染没有意义。
+ * `output: "server"` 是必须的：首页在服务端读会话 cookie，`/api/v1/*` 在服务端
+ * 转发上游。航路解析也是转发：/api/v1/route 转给 can-api，本站不读导航数据。
  *
  * 这个站点**没有自己的登录**，也不该有：没有密码表单、没有会话格式、没有数据
  * 库口令。它只是认得出浏览器**本来就带着**的那枚网络会话 cookie（can-api 签

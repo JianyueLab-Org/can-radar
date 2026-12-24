@@ -52,12 +52,11 @@ node scripts/build-vatspy.mjs
 ## 导航数据不在仓库里，也不在这个站的部署里
 
 AIRAC 派生的是商业数据，本站是公开仓库、镜像也在公开 GHCR 上，所以这里一个字节都
-不落。航路解析在 **can-api**：它的 `NAVDATA_DIR` 挂在那边，`/api/v1/route` 只是把
-请求转过去。
+不落。航路解析在 **can-api**，`/api/v1/route` 只是把请求转过去。本站不读导航数据，
+部署里也没有导航数据卷。
 
 上游缺席不会坏：can-api 回 `503 navDataUnavailable`，本站原样透出，地图退回它本来
-就有的直飞弧线。原来的 navdata PVC 和 `NAVDATA_DIR` 已经删掉；命名空间里若还留着
-旧 PVC，要手工 `kubectl -n can-radar delete pvc navdata`，清单不会替你删。
+就有的直飞弧线。
 
 ## 和 can-web 的关系
 
