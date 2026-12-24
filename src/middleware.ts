@@ -15,7 +15,7 @@ import { defineMiddleware } from "astro:middleware";
  * - `X-Frame-Options: DENY` —— 别人不能把这一页嵌进自己的框里冒充成自己的雷达。
  *   这个站正因为公开、可分享，才最容易被这么用。
  * - `X-Content-Type-Options: nosniff` —— 本站的 `/api/v1/*` 转发的是上游的字
- *   节（METAR 是 text/plain），浏览器不该替它猜类型。
+ *   节（METAR、航迹和航路都是 JSON），浏览器不该替它猜类型。
  * - `Referrer-Policy` —— 分享出去的地址带着 `?sel=`（选中的呼号）和视图参数。
  *   跨源请求（底图瓦片就是别的源）默认会把完整地址连查询串一起放进 `Referer`；
  *   `origin-when-cross-origin` 跨源时只送 origin，同源不受影响。

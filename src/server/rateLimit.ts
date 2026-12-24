@@ -3,12 +3,10 @@ import type { APIContext } from "astro";
 /**
  * In-process fixed-window rate limiting.
  *
- * Deliberately kept to a plain `Map` rather than Redis: the app is deployed
- * as a single standalone Node process, so one shared map is the whole story.
- * If it is ever scaled to more than one replica each replica gets its own
- * counters and the effective limits multiply by the replica count — swap the
- * three primitives below for a shared store at that point, not the call
- * sites, which is why they are the only thing this module exports.
+ * Counters live in a plain `Map`, so every limit below is per pod. Replicas
+ * (`replicas` in `deploy/k8s.yaml`) do not share counters: one client can
+ * reach up to limit × replicas across the deployment, and a restart clears
+ * the counters.
  */
 
 export type RateLimitRule = { limit: number; windowMs: number };
@@ -28,8 +26,8 @@ export const LIMITS = {
   /** 飞过的航迹查询。按 IP 计。和它服务的地图一样不需要登录，所以这一桶就是
    *  它唯一的门。选中一架飞机查一次，选着不动会定时刷新。
    *
-   *  注意这条路由在本站是个**代理**：真正读 flightPosition 的是 can-web，这
-   *  一桶挡的是打到我们这儿来的量，can-web 那边还有它自己的一桶。 */
+   *  注意这条路由在本站是个**代理**：真正读 flightPosition 的是 can-api，这
+   *  一桶挡的是打到我们这儿来的量，can-api 那边还有它自己的一桶。 */
   track: { limit: 240, windowMs: HOUR },
   /** Public route lookups. Every request counts, including cache hits;
    *  the process-local cache separately reduces upstream requests. */

@@ -122,8 +122,7 @@ spec:
           resources:
             requests:
               cpu: 100m
-              # navdata 是就地二分查找、不解析成字典的，常驻约 25 MB；
-              # 解析成对象的写法会是 320 MB，那正是它长成现在这样的原因。
+              # 本站不加载导航数据，航路解析在 can-api。
               memory: 192Mi
             limits:
               memory: 512Mi
