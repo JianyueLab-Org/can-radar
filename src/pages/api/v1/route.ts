@@ -7,7 +7,7 @@ import { LIMITS, clientIp, enforce } from "@/server/rateLimit";
 /**
  * 一条填报航路解析成坐标 —— 一个转发，不是数据源。
  *
- * 导航数据搬进 can-api 了。这个站点原来自己读 `NAVDATA_DIR` 下那三个 gz、在解压
+ * 导航数据在 can-db，can-api 向它查询。这个站点原来自己读 `NAVDATA_DIR` 下那三个 gz、在解压
  * 后的正文上二分查找，那意味着**这个公开仓库的部署里躺着一份商业 AIRAC 派生数
  * 据**，而它是全网最公开、最没有登录、被爬得最凶的一个页面。和 `/api/v1/track`
  * 当初留在这边不搬是同一个判断，只是方向相反：那一件是「不要让最暴露的站点拿数

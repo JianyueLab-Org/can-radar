@@ -27,9 +27,8 @@ Missing headers stay absent. Upstream 429 responses are not cached.
 
 ## 五条要紧的
 
-**1. 导航数据不在这个站点里，一点都没有。** 它曾经在（`NAVDATA_DIR` 挂进来、
-`src/server/navdata.ts` 解析），现在整件事在 **can-api 的 `internal/navdata/`**，
-这边的 `/api/v1/route` 只是一个转发。理由和第 2 条是同一个：AIRAC 派生的商业数
+**1. 导航数据不在这个站点里，一点都没有。** 数据和解析都在 **can-db**，can-api 用
+内部密钥向它查询，这边的 `/api/v1/route` 只是转发到 can-api。理由和第 2 条是同一个：AIRAC 派生的商业数
 据不该在全网最公开的那个部署里落地。上游 503 时地图照旧退回直飞弧线。**别把它
 搬回来**，也别为了「本地方便」把那批文件塞进 `public/` 或镜像层。
 
