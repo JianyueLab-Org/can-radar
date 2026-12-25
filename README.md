@@ -127,6 +127,6 @@ Docker 构建上下文排除本地 `.env*` 和 `.npmrc`、依赖、生成产物�
 
 Each deployment first calls the local `check.yml` in the same run.
 Lint, build, and page checks must pass before deployment starts.
-Checks use Bun `1.4.2` and only the automatic `GITHUB_TOKEN`; no production secrets are forwarded.
-The shared deployment workflow is pinned to `f88d7b04291aa9076f26949fa35bb04a6baa9cc1` and uses Bun `1.4.2`.
+Checks use Bun `1.4.5` and only the automatic `GITHUB_TOKEN`; no production secrets are forwarded.
+The shared deployment workflow is pinned to `f88d7b04291aa9076f26949fa35bb04a6baa9cc1` and uses Bun `1.4.5`.
 Only `KUBECONFIG_B64` and `GHCR_PULL_TOKEN` are explicitly forwarded to deployment.
