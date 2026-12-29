@@ -24,7 +24,12 @@ import VrButton from "@/components/vr/VrButton.vue";
 import VrBubble from "@/components/vr/VrBubble.vue";
 import { Icon } from "@jianyuelab-org/can-ui";
 import { getFacilityName } from "@/lib/facilities";
-import { AREA_COLORS, altitudeLegend, facilityColor } from "@/lib/radar";
+import {
+  AREA_COLORS,
+  altitudeLegend,
+  facilityColor,
+  isOnPosition,
+} from "@/lib/radar";
 import { createTranslator } from "@/lib/i18n";
 import { myFlightKey, type Member } from "@/lib/member";
 import {
@@ -235,17 +240,13 @@ onBeforeUnmount(() => {
 });
 
 /**
- * Observers are dropped from the feed here, once, so nothing downstream has to
- * remember to exclude them: they work no position, own no airspace and cannot
- * be called, so they are not traffic — not on the map, not in the list, not in
- * the count.
+ * Observers and controllers with no primed frequency are dropped from the feed
+ * here, once, so nothing downstream has to remember to exclude them: they
+ * cannot be called, so they are not traffic — not on the map, not in the list,
+ * not in the count.
  */
-const OBSERVER_FACILITY = 0;
-
 const controllers = computed(
-  () =>
-    data.value?.controllers.filter((c) => c.facility !== OBSERVER_FACILITY) ??
-    [],
+  () => data.value?.controllers.filter(isOnPosition) ?? [],
 );
 
 function matchesText(value: string | undefined): boolean {
