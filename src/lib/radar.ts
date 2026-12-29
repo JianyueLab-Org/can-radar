@@ -9,7 +9,7 @@
  * cruise without opening a single popup.
  */
 
-import type { Pilot } from "./radarTypes";
+import type { Controller, Pilot } from "./radarTypes";
 
 /**
  * Altitude bands, in feet. An aircraft's colour is the band its altitude falls
@@ -207,6 +207,21 @@ export const FACILITY_COLORS: Record<number, string> = {
 
 export function facilityColor(facility: number): string {
   return FACILITY_COLORS[facility] ?? FACILITY_COLORS[0];
+}
+
+const OBSERVER_FACILITY = 0;
+
+/** What can-fsd reports for a controller who has not primed a frequency. */
+const UNPRIMED_FREQUENCY = 199.998;
+
+/** Whether a controller is working a position: not an observer, and on a frequency. */
+export function isOnPosition(
+  controller: Pick<Controller, "facility" | "frequency">,
+): boolean {
+  return (
+    controller.facility !== OBSERVER_FACILITY &&
+    Number(controller.frequency) !== UNPRIMED_FREQUENCY
+  );
 }
 
 /**

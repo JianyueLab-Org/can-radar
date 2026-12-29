@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { AREA_COLORS, ROUTE_COLORS, arc } from "@/lib/radar";
+import { AREA_COLORS, ROUTE_COLORS, arc, isOnPosition } from "@/lib/radar";
 
 describe("arc across the antimeridian", () => {
   test("unwraps a short leg", () => {
@@ -48,5 +48,20 @@ describe("地图向量色跟着 can-ui 的记号", () => {
   });
   test("航路线是次要文字色", () => {
     expect(ROUTE_COLORS).toEqual({ dark: "#8a97a4", light: "#4f5b67" });
+  });
+});
+
+describe("isOnPosition", () => {
+  test("keeps a controller on a working frequency", () => {
+    expect(isOnPosition({ facility: 4, frequency: "118.100" })).toBe(true);
+  });
+
+  test("drops a controller with no primary frequency", () => {
+    expect(isOnPosition({ facility: 4, frequency: "199.998" })).toBe(false);
+    expect(isOnPosition({ facility: 4, frequency: "199.9980" })).toBe(false);
+  });
+
+  test("drops an observer on any frequency", () => {
+    expect(isOnPosition({ facility: 0, frequency: "118.100" })).toBe(false);
   });
 });
