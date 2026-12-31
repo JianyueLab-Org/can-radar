@@ -92,7 +92,6 @@ export function matchesFilter(pilot: Pilot, filter: TrafficFilter): boolean {
 function haystack(pilot: Pilot): string[] {
   const values = [
     pilot.callsign,
-    pilot.name,
     String(pilot.cid ?? ""),
     pilot.flight_plan?.aircraft,
     pilot.flight_plan?.departure,
