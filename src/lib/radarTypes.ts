@@ -11,6 +11,7 @@ export const FSD_ORIGIN = "https://data.ceruleanavi.net";
  */
 export const DATAFEED_URL = `${FSD_ORIGIN}/v1/data.json`;
 
+/** `raw_data` 和 `remarks` 在公开数据源里恒为空串，所以不声明。 */
 export interface FlightPlan {
   aircraft: string;
   alternate: string;
@@ -20,8 +21,6 @@ export interface FlightPlan {
   departure: string;
   depatime: string;
   flight_rules: string;
-  raw_data: string;
-  remarks: string;
   route: string;
 }
 
@@ -53,7 +52,6 @@ export interface Pilot {
   latitude?: number;
   logon_time: string;
   longitude?: number;
-  name: string;
   pitch?: number;
   send_time: number;
   /**
@@ -70,6 +68,7 @@ export interface Pilot {
   visual_range: number;
 }
 
+/** `name` 在公开数据源里恒为空串，`Pilot` 也一样，所以都不声明。 */
 export interface Controller {
   callsign: string;
   cid: string;
@@ -78,7 +77,6 @@ export interface Controller {
   latitude: string;
   logon_time: string;
   longitude: string;
-  name: string;
   rating: number;
   send_time: number;
   server: string;

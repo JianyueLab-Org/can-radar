@@ -31,7 +31,7 @@ bun run build && bun run start
 
 `GET /health`：外部监控用，检查 can-api 的 `/health`。正常 200，失败 503；结果缓存 10 秒。
 
-公开数据馈送带 CAN ID、客户端填报的姓名和模拟器位置。第 35 条评估见
+公开数据馈送带 CAN ID 和模拟器位置，不带姓名和飞行计划备注。第 35 条评估见
 [`docs/dpia.md`](docs/dpia.md)。成员说明在文档站的[隐私说明](https://docs.ceruleanavi.net/zh_CN/privacy)。
 
 地图底图之外的那几块静态数据在 `public/`：机场坐标、FIR 多边形、进近空域，外加两

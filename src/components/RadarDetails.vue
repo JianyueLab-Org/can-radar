@@ -177,7 +177,7 @@ const controllerRows = computed(() => {
         ]
       : []),
     { label: t("details.frequency"), value: formatFrequency(c.frequency) },
-    { label: t("details.member"), value: `${c.name} (${c.cid})` },
+    { label: "CAN ID", value: c.cid },
     {
       label: t("details.rating"),
       value: typeof rating === "string" ? rating : String(c.rating),
@@ -283,8 +283,7 @@ const remaining = computed(() => {
  * 这张卡分几段。
  *
  * 由数据决定而不是写死：没有飞行计划的飞机不该有一段空的「飞行计划」标题，而
- * ATIS 也没有航路那一段。`collapsedDefault` 给了两段 —— 航路原文和备注都很长，
- * 默认展开会把下面的东西全推出屏幕。
+ * ATIS 也没有航路那一段。航路原文默认收起：它很长，展开会把下面的东西全推出屏幕。
  */
 const sections = computed<InfoPopupSection[]>(() => {
   const list: InfoPopupSection[] = [];
@@ -301,17 +300,8 @@ const sections = computed<InfoPopupSection[]>(() => {
           collapsible: true,
           collapsedDefault: true,
         });
-      if (props.pilot.flight_plan.remarks)
-        list.push({
-          key: "remarks",
-          title: "RMK",
-          collapsible: true,
-          collapsedDefault: true,
-        });
     }
-    // 无标题：这一段的第一行本来就叫「成员」，再给它一个同名的段标题是同一个词
-    // 连着出现两次。没有标题时 VrBlockTitle 只画一条顶边 —— 也就是原来这一段的
-    // 样子。
+    // 无标题：没有标题时 VrBlockTitle 只画一条顶边。
     list.push({ key: "who" });
   }
 
@@ -461,10 +451,6 @@ const sections = computed<InfoPopupSection[]>(() => {
       <p class="rd-raw">{{ pilot?.flight_plan?.route }}</p>
     </template>
 
-    <template #remarks>
-      <p class="rd-raw rd-raw--dim">{{ pilot?.flight_plan?.remarks }}</p>
-    </template>
-
     <template #atisText>
       <div class="rd-atis">
         <p
@@ -480,10 +466,6 @@ const sections = computed<InfoPopupSection[]>(() => {
     <!-- 谁在飞，飞了多久 -->
     <template #who>
       <div v-if="pilot" class="vr-rows">
-        <div class="vr-row">
-          <span class="vr-row_k">{{ t("details.member") }}</span>
-          <span class="vr-row_v">{{ pilot.name }}</span>
-        </div>
         <div class="vr-row">
           <span class="vr-row_k">CAN ID</span>
           <span class="vr-row_v vr-mono">{{ pilot.cid }}</span>
@@ -573,16 +555,13 @@ const sections = computed<InfoPopupSection[]>(() => {
   color: var(--color-faint);
 }
 
-/* 原文（航路、备注、ATIS）。等宽 + 允许换行 —— 一条 200 字符的航路必须能折。 */
+/* 原文（航路、ATIS）。等宽 + 允许换行 —— 一条 200 字符的航路必须能折。 */
 .rd-raw {
   font-family: var(--font-mono);
   font-size: 11px;
   line-height: 1.6;
   color: var(--color-ink);
   overflow-wrap: anywhere;
-}
-.rd-raw--dim {
-  color: var(--color-faint);
 }
 
 .rd-atis {

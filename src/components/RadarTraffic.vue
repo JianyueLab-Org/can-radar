@@ -188,7 +188,6 @@ function pilotKey(pilot: Pilot): string {
               </span>
               <span class="rt-row_main">
                 <span class="rt-row_callsign">{{ c.callsign }}</span>
-                <span class="rt-row_sub">{{ c.name }}</span>
               </span>
               <span class="rt-row_trail vr-mono">{{
                 formatFrequency(c.frequency)
