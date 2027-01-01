@@ -28,7 +28,7 @@ import {
   AREA_COLORS,
   altitudeLegend,
   facilityColor,
-  isOnPosition,
+  radarStations,
 } from "@/lib/radar";
 import { createTranslator } from "@/lib/i18n";
 import { myFlightKey, type Member } from "@/lib/member";
@@ -163,7 +163,10 @@ async function fetchData() {
     // 中止之后才解完的那一次，结果直接丢掉。`abort()` 会让 fetch 抛，但 body
     // 已经在读的那一刻是抛在这一行之后的，所以这里再挡一次。
     if (current.signal.aborted) return;
-    data.value = payload;
+    data.value = {
+      ...payload,
+      ...radarStations(payload.controllers, payload.atis),
+    };
     lastUpdate.value = new Date();
   } catch (err) {
     // 自己中止的不是错误，更不该把上一份好数据旁边点亮一个红字。
@@ -239,15 +242,7 @@ onBeforeUnmount(() => {
   document.removeEventListener("keydown", onGlobalKeydown);
 });
 
-/**
- * Observers and controllers with no primed frequency are dropped from the feed
- * here, once, so nothing downstream has to remember to exclude them: they
- * cannot be called, so they are not traffic — not on the map, not in the list,
- * not in the count.
- */
-const controllers = computed(
-  () => data.value?.controllers.filter(isOnPosition) ?? [],
-);
+const controllers = computed(() => data.value?.controllers ?? []);
 
 function matchesText(value: string | undefined): boolean {
   const needle = filter.value.text.trim().toLowerCase();

@@ -150,3 +150,21 @@ export function allowsExtending(controller: {
   if (controller.facility === 1) return false;
   return facilitySuffix(controller.callsign) !== "FSS";
 }
+
+export const FACILITY_APPROACH = 5;
+
+/** 进近多边形只按机场前缀匹配，不能把其他席位的 Extending 交给它。 */
+export function traconCallsigns(
+  controller: { facility: number; callsign: string },
+  extending: string[],
+): string[] {
+  if (controller.facility !== FACILITY_APPROACH) return [];
+  const callsigns = [controller.callsign];
+  if (extending.length && allowsExtending(controller)) {
+    for (const name of extending) {
+      const callsign = extendedCallsign(controller.callsign, name);
+      if (callsign) callsigns.push(callsign);
+    }
+  }
+  return callsigns;
+}
