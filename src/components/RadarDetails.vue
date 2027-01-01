@@ -190,8 +190,7 @@ const controllerRows = computed(() => {
  *  那个标记是同一个颜色，所以两边对得上。 */
 const accent = computed(() => {
   if (props.pilot) return altitudeColor(props.pilot.altitude, props.theme);
-  if (props.controller)
-    return facilityColor(props.isAtis ? 7 : props.controller.facility);
+  if (props.controller) return facilityColor(props.controller.facility);
   return null;
 });
 
@@ -365,11 +364,9 @@ const sections = computed<InfoPopupSection[]>(() => {
         <span
           v-if="controller"
           class="vr-chip"
-          :style="{
-            backgroundColor: facilityColor(isAtis ? 7 : controller.facility),
-          }"
+          :style="{ backgroundColor: facilityColor(controller.facility) }"
         >
-          {{ isAtis ? "ATIS" : getFacilityName(controller.facility) }}
+          {{ getFacilityName(controller.facility) }}
         </span>
         <span v-if="pilot?.flight_plan?.aircraft" class="rd-subtitle_aircraft">
           {{ pilot.flight_plan.aircraft }}

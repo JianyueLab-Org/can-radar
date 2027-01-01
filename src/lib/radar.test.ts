@@ -1,5 +1,68 @@
 import { describe, expect, test } from "bun:test";
-import { AREA_COLORS, ROUTE_COLORS, arc, isOnPosition } from "@/lib/radar";
+import { airportSnapshot } from "@/lib/airportView";
+import { getFacilityName } from "@/lib/facilities";
+import {
+  AREA_COLORS,
+  ROUTE_COLORS,
+  arc,
+  isOnPosition,
+  radarStations,
+} from "@/lib/radar";
+import type { Controller } from "@/lib/radarTypes";
+
+const broadcast: Controller = {
+  callsign: "ZSPD_ATIS",
+  cid: "1000",
+  facility: 5,
+  frequency: "127.850",
+  latitude: "31.14",
+  longitude: "121.81",
+  logon_time: "2026-01-01 00:00:00",
+  rating: 5,
+  send_time: 0,
+  server: "CAN",
+  text_atis: ["Extending - ZSSS_APP"],
+  type: 1,
+  visual_range: 50,
+};
+
+describe("radar station identity", () => {
+  test("a broadcast reporting APP stays ATIS at both airports", () => {
+    const { controllers, atis } = radarStations([], [broadcast]);
+    for (const field of ["ZSPD", "ZSSS"]) {
+      const snapshot = airportSnapshot(field, [], controllers, atis);
+      expect(snapshot.stations.map((s) => getFacilityName(s.facility))).toEqual(
+        ["ATIS"],
+      );
+    }
+  });
+
+  test("a duplicate broadcast never counts as a second controller", () => {
+    const app = { ...broadcast, callsign: "ZSPD_APP" };
+    const { controllers, atis } = radarStations([broadcast, app], [broadcast]);
+    expect(controllers.map((c) => c.callsign)).toEqual(["ZSPD_APP"]);
+    const snapshot = airportSnapshot("ZSSS", [], controllers, atis);
+    expect(snapshot.stations.map((s) => getFacilityName(s.facility))).toEqual([
+      "APP",
+      "ATIS",
+    ]);
+  });
+
+  test("arrival and departure broadcasts in controllers stay distinct", () => {
+    const { controllers, atis } = radarStations(
+      ["ZSPD_A_ATIS", "ZSPD_D_ATIS"].map((callsign) => ({
+        ...broadcast,
+        callsign,
+      })),
+      [],
+    );
+    expect(controllers).toEqual([]);
+    expect(atis.map((s) => [s.callsign, s.facility])).toEqual([
+      ["ZSPD_A_ATIS", 7],
+      ["ZSPD_D_ATIS", 7],
+    ]);
+  });
+});
 
 describe("arc across the antimeridian", () => {
   test("unwraps a short leg", () => {

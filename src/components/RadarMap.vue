@@ -33,10 +33,12 @@ import { loadAirportCodes, stationField } from "@/lib/airportCodes";
 import { getFacilityName, ownsAirspace } from "@/lib/facilities";
 import { RADAR_MAP_WORLD_OPTIONS } from "@/lib/radarMapOptions";
 import {
+  FACILITY_APPROACH,
   allowsExtending,
   extendedCallsign,
   facilitySuffix,
   parseAtisSectors,
+  traconCallsigns,
 } from "@/lib/atisSectors";
 import {
   boundariesForSectorName,
@@ -789,9 +791,7 @@ function groupStations(): Map<string, StationGroup> {
     const lon = at?.lon ?? parseFloat(station.longitude);
     if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
 
-    // An ATIS is identified by the array it arrived in: the feed's `facility`
-    // for an ATIS connection is not reliably 7.
-    const facility = isAtis ? 7 : station.facility;
+    const facility = station.facility;
     const local = isLocalPosition(facility, isAtis);
     const groupedCallsign = at?.callsign ?? station.callsign;
     const id = at
@@ -1046,8 +1046,6 @@ const TRACON_SELECTED_STYLE: L.PathOptions = {
   fillOpacity: 0.16,
 };
 
-const FACILITY_APPROACH = 5;
-
 /** Prefix (as SimAware spells it) to the polygons working under it. */
 let tracons: Map<string, GeoJSON.Feature[]> | null = null;
 let traconsRequest: Promise<void> | null = null;
@@ -1143,19 +1141,12 @@ function traconsForName(name: string): GeoJSON.Feature[] {
 function traconFeaturesFor(controller: Controller): GeoJSON.Feature[] {
   const parsed = parseAtisSectors(controller.text_atis);
   const fromCovering = parsed.covering.flatMap((name) => traconsForName(name));
-  const fromExtending = allowsExtending(controller)
-    ? parsed.extending.flatMap((name) => {
-        const callsign = extendedCallsign(controller.callsign, name);
-        return callsign ? traconsFor(callsign) : [];
-      })
-    : [];
-  const fromCallsign =
-    controller.facility === FACILITY_APPROACH
-      ? traconsFor(controller.callsign)
-      : [];
+  const fromCallsign = traconCallsigns(controller, parsed.extending).flatMap(
+    traconsFor,
+  );
   const features: GeoJSON.Feature[] = [];
   const seen = new Set<GeoJSON.Feature>();
-  for (const feature of [...fromCallsign, ...fromCovering, ...fromExtending]) {
+  for (const feature of [...fromCallsign, ...fromCovering]) {
     if (seen.has(feature)) continue;
     seen.add(feature);
     features.push(feature);
@@ -2116,11 +2107,7 @@ function focus(key: string) {
   // A local position shares its airport's tag; approach has one of its own.
   const isAtis = props.atis.some((a) => a.callsign === controller.callsign);
   const tag = atcMarkers.get(
-    stationGroupKey(
-      controller.callsign,
-      isAtis ? 7 : controller.facility,
-      isAtis,
-    ),
+    stationGroupKey(controller.callsign, controller.facility, isAtis),
   );
   if (tag) {
     map.setView(tag.getLatLng(), Math.max(map.getZoom(), 7), { animate: true });
@@ -2557,14 +2544,14 @@ watch(
 );
 
 function refreshExtendingAirports() {
-  const needed = props.controllers.some(
-    (controller) => parseAtisSectors(controller.text_atis).extending.length,
-  );
-  if (!needed || loadedAirports()) return;
-  void loadAirports().then(() => {
-    syncStations();
-    syncTracons();
-  });
+  if (loadedAirports()) return;
+  const extendsToAirport = (station: Controller) =>
+    extendingFieldsFor(station).length > 0;
+  if (
+    props.controllers.some(extendsToAirport) ||
+    props.atis.some(extendsToAirport)
+  )
+    void loadAirports().then(syncStations);
 }
 
 watch(

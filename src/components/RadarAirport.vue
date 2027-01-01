@@ -99,10 +99,6 @@ watch(
 
 onBeforeUnmount(() => inflight?.abort());
 
-function isAtisStation(station: Controller | AtisData): boolean {
-  return props.atis.some((a) => a.callsign === station.callsign);
-}
-
 /**
  * 分段。计数挂在标题右边的小气泡上，所以标题本身不用再写「(12)」。
  *
@@ -168,11 +164,7 @@ const sections = computed<InfoPopupSection[]>(() => {
               class="vr-chip ra-item_chip"
               :style="{ background: facilityColor(station.facility) }"
             >
-              {{
-                isAtisStation(station)
-                  ? "ATIS"
-                  : getFacilityName(station.facility)
-              }}
+              {{ getFacilityName(station.facility) }}
             </span>
             <span class="ra-item_callsign">{{ station.callsign }}</span>
             <span class="ra-item_trail vr-mono">{{

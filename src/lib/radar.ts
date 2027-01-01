@@ -224,6 +224,27 @@ export function isOnPosition(
   );
 }
 
+/** 通播的 facility 可能是塔台或进近。按完整呼号去重，不合并同场的不同席位。 */
+export function radarStations(controllers: Controller[], atis: Controller[]) {
+  const broadcasts = new Map<string, Controller>();
+  const positions: Controller[] = [];
+
+  function addBroadcast(station: Controller) {
+    broadcasts.set(
+      station.callsign,
+      station.facility === 7 ? station : { ...station, facility: 7 },
+    );
+  }
+
+  for (const station of atis) addBroadcast(station);
+  for (const station of controllers) {
+    if (!isOnPosition(station) || broadcasts.has(station.callsign)) continue;
+    if (station.callsign.endsWith("_ATIS")) addBroadcast(station);
+    else positions.push(station);
+  }
+  return { controllers: positions, atis: [...broadcasts.values()] };
+}
+
 /**
  * Frequencies are part of the top-down picture, not merely detail-card data.
  * Keep the feed's precision when it is useful, but make the common VATSIM

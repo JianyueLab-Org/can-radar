@@ -4,6 +4,7 @@ import {
   extendedCallsign,
   facilitySuffix,
   parseAtisSectors,
+  traconCallsigns,
 } from "./atisSectors";
 
 describe("parseAtisSectors", () => {
@@ -119,6 +120,24 @@ describe("parseAtisSectors", () => {
       ],
       extendingEntries: [{ name: "ZBHH", frequency: "133.700" }],
     });
+  });
+});
+
+describe("traconCallsigns", () => {
+  test("local and area extensions do not activate approach polygons", () => {
+    for (const [callsign, facility] of [
+      ["ZSPD_ATIS", 7],
+      ["ZSPD_TWR", 4],
+      ["ZSHA_CTR", 6],
+    ] as const) {
+      expect(traconCallsigns({ callsign, facility }, ["ZSSS_APP"])).toEqual([]);
+    }
+  });
+
+  test("an approach still covers its own and extended airspace", () => {
+    expect(
+      traconCallsigns({ callsign: "ZSPD_APP", facility: 5 }, ["ZSSS"]),
+    ).toEqual(["ZSPD_APP", "ZSSS_APP"]);
   });
 });
 
